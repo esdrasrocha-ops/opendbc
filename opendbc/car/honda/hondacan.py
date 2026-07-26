@@ -185,6 +185,17 @@ def create_lkas_hud(packer, bus, CP, hud_control, lat_active, steering_available
     if CP.carFingerprint in HONDA_BOSCH_RADARLESS:
       lkas_hud_values['LKAS_PROBLEM'] = lkas_hud['LKAS_PROBLEM']
 
+    # Pilot 2026 (Bosch CAN FD): draw colored lane lines like the factory camera.
+    # Per the LKAS_HUD DBC VAL table: 7=both_lines_green, 6=both_lines_white, 0=no_lines.
+    # openpilot was sending LANE_LINES=3 (not a valid value), so the cluster drew nothing.
+    if CP.flags & HondaFlags.BOSCH_CANFD:
+      if lat_active:
+        lkas_hud_values['LANE_LINES'] = 7
+      elif steering_available:
+        lkas_hud_values['LANE_LINES'] = 6
+      else:
+        lkas_hud_values['LANE_LINES'] = 0
+
   if not (CP.flags & HondaFlags.BOSCH_EXT_HUD):
     lkas_hud_values['RDM_OFF'] = 1
     lkas_hud_values['LANE_ASSIST_BEEP_OFF'] = 1
